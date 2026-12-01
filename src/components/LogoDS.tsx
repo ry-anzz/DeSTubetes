@@ -23,7 +23,7 @@ export function LogoDS({ compact = false }: { compact?: boolean }) {
           y="81"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="sans-serif"
+          fontFamily="var(--font-jakarta), Arial, sans-serif"
           fontWeight="800"
           fontSize="46"
         >
@@ -34,7 +34,7 @@ export function LogoDS({ compact = false }: { compact?: boolean }) {
           y="81"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="sans-serif"
+          fontFamily="var(--font-jakarta), Arial, sans-serif"
           fontWeight="800"
           fontSize="46"
         >
@@ -46,7 +46,7 @@ export function LogoDS({ compact = false }: { compact?: boolean }) {
           y="77"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="sans-serif"
+          fontFamily="var(--font-jakarta), Arial, sans-serif"
           fontWeight="800"
           fontSize="26"
         >
@@ -57,10 +57,10 @@ export function LogoDS({ compact = false }: { compact?: boolean }) {
       <div className="leading-tight">
         <span
           className={`font-extrabold tracking-tight block ${
-            compact ? "text-xl text-white" : "text-xl sm:text-2xl text-[#0B132B]"
+            compact ? "text-xl text-white" : "text-xl sm:text-2xl text-brand-navy"
           }`}
         >
-          D&amp;S <span className={compact ? "text-[#58AEFA]" : "text-[#2448C8]"}>TUBETES</span>
+          D&amp;S <span className={compact ? "text-brand-sky" : "text-brand-royal"}>TUBETES</span>
         </span>
         {!compact && (
           <span className="block text-[10px] font-bold tracking-wider text-slate-500 uppercase">

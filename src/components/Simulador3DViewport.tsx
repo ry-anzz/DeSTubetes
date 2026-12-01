@@ -47,7 +47,7 @@ function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.
   ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, 512, 512);
 
-  for (let i = 0; i < 3500; i++) {
+  for (let i = 0; i < 4200; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
     const w = Math.random() * 4 + 1;
@@ -81,7 +81,7 @@ function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.
       ctx.fillRect(0, 399, 512, 12);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 25px sans-serif";
+      ctx.font = "bold 26px sans-serif";
       ctx.fillText("SUA MARCA AQUI  •  D&S TUBETES", 32, 131);
       ctx.fillText("SUA MARCA AQUI  •  D&S TUBETES", 32, 381);
     }
@@ -113,7 +113,7 @@ export function Simulador3DViewport({
 
     const scene = new THREE.Scene();
     const width = container.clientWidth || 600;
-    const height = container.clientHeight || 460;
+    const height = container.clientHeight || 480;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
     camera.position.set(13, 10, 15);
@@ -135,11 +135,12 @@ export function Simulador3DViewport({
     controls.autoRotateSpeed = 1.8;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.68));
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
     dirLight.position.set(14, 24, 16);
     dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
     const fillLight = new THREE.DirectionalLight(0x58aefa, 0.45);
@@ -166,7 +167,7 @@ export function Simulador3DViewport({
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || 600;
-      const h = container.clientHeight || 460;
+      const h = container.clientHeight || 480;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -274,5 +275,5 @@ export function Simulador3DViewport({
     group.add(mesh);
   }, [pieceType, di, thickness, length, finish]);
 
-  return <div ref={containerRef} className="w-full h-full min-h-[440px] sm:min-h-[520px]" />;
+  return <div ref={containerRef} className="canvas3d w-full h-full flex-1 min-h-[440px] sm:min-h-[540px]" />;
 }
