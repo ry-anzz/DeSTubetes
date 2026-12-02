@@ -57,10 +57,10 @@ export function LogoDS({ compact = false }: { compact?: boolean }) {
       <div className="leading-tight">
         <span
           className={`font-extrabold tracking-tight block ${
-            compact ? "text-xl text-white" : "text-xl sm:text-2xl text-brand-navy"
+            compact ? "text-xl text-white" : "text-xl sm:text-2xl text-[#0B132B]"
           }`}
         >
-          D&amp;S <span className={compact ? "text-brand-sky" : "text-brand-royal"}>TUBETES</span>
+          D&amp;S <span className={compact ? "text-[#58AEFA]" : "text-[#2448C8]"}>TUBETES</span>
         </span>
         {!compact && (
           <span className="block text-[10px] font-bold tracking-wider text-slate-500 uppercase">
