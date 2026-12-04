@@ -15,7 +15,32 @@ interface Simulador3DViewportProps {
   resetSignal: number;
 }
 
-function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.CanvasTexture {
+type Paper = "kraft" | "semikraft" | "reciclado" | "branco" | "edge";
+
+interface Surface {
+  paper: Paper;
+  label?: boolean;
+}
+
+/** Define o papel de cada face: externa, interna. */
+function surfacesFor(finish: FinishType): { outer: Surface; inner: Surface } {
+  switch (finish) {
+    case "semikraft":
+      return { outer: { paper: "semikraft" }, inner: { paper: "semikraft" } };
+    case "reciclado":
+      return { outer: { paper: "reciclado" }, inner: { paper: "reciclado" } };
+    case "internoBranco":
+      return { outer: { paper: "kraft" }, inner: { paper: "branco" } };
+    case "externoBranco":
+      return { outer: { paper: "branco" }, inner: { paper: "kraft" } };
+    case "rotulado":
+      return { outer: { paper: "branco", label: true }, inner: { paper: "kraft" } };
+    default:
+      return { outer: { paper: "kraft" }, inner: { paper: "kraft" } };
+  }
+}
+
+function buildPaperCanvasTexture({ paper, label }: Surface): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
@@ -25,23 +50,20 @@ function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.
   let darkFleck = "rgba(92, 60, 36, 0.16)";
   let lightFleck = "rgba(245, 232, 214, 0.16)";
 
-  if (isCutEdge) {
+  if (paper === "edge") {
     baseColor = "#9B724A";
     darkFleck = "rgba(55, 34, 18, 0.28)";
-  } else if (finish === "semikraft") {
+  } else if (paper === "semikraft") {
     baseColor = "#B38B64";
     darkFleck = "rgba(75, 52, 33, 0.20)";
-  } else if (finish === "reciclado") {
+  } else if (paper === "reciclado") {
     baseColor = "#9E8E7E";
     darkFleck = "rgba(55, 50, 45, 0.24)";
     lightFleck = "rgba(225, 220, 215, 0.20)";
-  } else if (finish === "branco") {
+  } else if (paper === "branco") {
     baseColor = "#F8FAFC";
     darkFleck = "rgba(148, 163, 184, 0.10)";
     lightFleck = "rgba(255, 255, 255, 0.5)";
-  } else if (finish === "rotulado") {
-    baseColor = "#F1F5F9";
-    darkFleck = "rgba(148, 163, 184, 0.12)";
   }
 
   ctx.fillStyle = baseColor;
@@ -56,11 +78,8 @@ function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.
     ctx.fillRect(x, y, w, h);
   }
 
-  if (!isCutEdge) {
-    ctx.strokeStyle =
-      finish === "branco" || finish === "rotulado"
-        ? "rgba(148, 163, 184, 0.28)"
-        : "rgba(75, 48, 28, 0.30)";
+  if (paper !== "edge") {
+    ctx.strokeStyle = paper === "branco" ? "rgba(148, 163, 184, 0.28)" : "rgba(75, 48, 28, 0.30)";
     ctx.lineWidth = 2;
     for (let y = -512; y < 1024; y += 128) {
       ctx.beginPath();
@@ -69,7 +88,7 @@ function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.
       ctx.stroke();
     }
 
-    if (finish === "rotulado") {
+    if (label) {
       ctx.fillStyle = "#2448C8";
       ctx.fillRect(0, 95, 512, 54);
       ctx.fillStyle = "#58AEFA";
@@ -91,6 +110,20 @@ function buildPaperCanvasTexture(finish: FinishType, isCutEdge: boolean): THREE.
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   return texture;
+}
+
+function disposeGroup(group: THREE.Group) {
+  group.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry?.dispose();
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    mats.forEach((m) => {
+      (m as THREE.MeshStandardMaterial).map?.dispose();
+      m.dispose();
+    });
+  });
+  group.clear();
 }
 
 export function Simulador3DViewport({
@@ -212,16 +245,7 @@ export function Simulador3DViewport({
     const group = groupRef.current;
     if (!group) return;
 
-    while (group.children.length > 0) {
-      const child = group.children[0] as THREE.Mesh;
-      child.geometry?.dispose();
-      if (Array.isArray(child.material)) {
-        child.material.forEach((m) => m.dispose());
-      } else {
-        child.material?.dispose();
-      }
-      group.remove(child);
-    }
+    disposeGroup(group);
 
     const de = di + thickness * 2;
     const maxDimension = Math.max(de, length);
@@ -230,49 +254,56 @@ export function Simulador3DViewport({
     const innerRadius = (di / 2) * scale;
     const outerRadius = (de / 2) * scale;
     const depth = length * scale;
+    const seg = 96;
 
-    const shape = new THREE.Shape();
-    shape.absarc(0, 0, outerRadius, 0, Math.PI * 2, false);
+    const { outer, inner } = surfacesFor(finish);
+    const rough = (sf: Surface) => (sf.paper === "branco" ? 0.55 : 0.78);
 
-    const holePath = new THREE.Path();
-    holePath.absarc(0, 0, innerRadius, 0, Math.PI * 2, true);
-    shape.holes.push(holePath);
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: true,
-      bevelSegments: 2,
-      steps: 1,
-      bevelSize: Math.min(0.025, (outerRadius - innerRadius) * 0.12),
-      bevelThickness: Math.min(0.025, depth * 0.05),
-      curveSegments: 72,
+    const outerMat = new THREE.MeshStandardMaterial({
+      map: buildPaperCanvasTexture(outer),
+      roughness: rough(outer),
+      metalness: 0.04,
     });
-    geometry.center();
-
-    const capMat = new THREE.MeshStandardMaterial({
-      map: buildPaperCanvasTexture(finish, true),
+    const innerMat = new THREE.MeshStandardMaterial({
+      map: buildPaperCanvasTexture(inner),
+      roughness: rough(inner),
+      metalness: 0.04,
+      side: THREE.BackSide,
+    });
+    const edgeMat = new THREE.MeshStandardMaterial({
+      map: buildPaperCanvasTexture({ paper: "edge" }),
       roughness: 0.88,
       metalness: 0.03,
     });
 
-    const wallMat = new THREE.MeshStandardMaterial({
-      map: buildPaperCanvasTexture(finish, false),
-      roughness: finish === "branco" || finish === "rotulado" ? 0.55 : 0.78,
-      metalness: 0.04,
+    const outerMesh = new THREE.Mesh(new THREE.CylinderGeometry(outerRadius, outerRadius, depth, seg, 1, true), outerMat);
+    const innerMesh = new THREE.Mesh(new THREE.CylinderGeometry(innerRadius, innerRadius, depth, seg, 1, true), innerMat);
+    const topRing = new THREE.Mesh(new THREE.RingGeometry(innerRadius, outerRadius, seg), edgeMat);
+    topRing.rotation.x = -Math.PI / 2;
+    topRing.position.y = depth / 2;
+    const bottomRing = new THREE.Mesh(new THREE.RingGeometry(innerRadius, outerRadius, seg), edgeMat);
+    bottomRing.rotation.x = Math.PI / 2;
+    bottomRing.position.y = -depth / 2;
+
+    [outerMesh, innerMesh, topRing, bottomRing].forEach((m) => {
+      m.castShadow = true;
+      m.receiveShadow = true;
     });
 
-    const mesh = new THREE.Mesh(geometry, [capMat, wallMat]);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    // O tubo é montado com o eixo em Y; gira para o eixo Z (como antes)
+    const tube = new THREE.Group();
+    tube.rotation.x = Math.PI / 2;
+    tube.add(outerMesh, innerMesh, topRing, bottomRing);
 
+    const holder = new THREE.Group();
     if (pieceType === "arruela") {
-      mesh.rotation.x = Math.PI * 0.25;
+      holder.rotation.x = Math.PI * 0.25;
     } else {
-      mesh.rotation.y = Math.PI * 0.25;
-      mesh.rotation.x = Math.PI * 0.14;
+      holder.rotation.y = Math.PI * 0.25;
+      holder.rotation.x = Math.PI * 0.14;
     }
-
-    group.add(mesh);
+    holder.add(tube);
+    group.add(holder);
   }, [pieceType, di, thickness, length, finish]);
 
   return <div ref={containerRef} className="canvas3d w-full h-full flex-1 min-h-[440px] sm:min-h-[540px]" />;

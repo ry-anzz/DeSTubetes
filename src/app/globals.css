@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand-royal: #2448c8;
+  --color-brand-royalDark: #1a369c;
+  --color-brand-sky: #58aefa;
+  --color-brand-skyLight: #e0f2fe;
+  --color-brand-navy: #0b132b;
+  --color-brand-slate: #1e293b;
+  --font-sans: var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: var(--font-jakarta), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #58aefa;
+  color: #0b132b;
+}
+
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(36, 72, 200, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 72, 200, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-cad-viewport {
+  background: radial-gradient(circle at 50% 45%, #162244 0%, #090e1e 100%);
+  position: relative;
+}
+.bg-cad-viewport::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(88, 174, 250, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(88, 174, 250, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #58aefa;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #58aefa;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.canvas3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  cursor: grab;
+}
+.canvas3d canvas:active {
+  cursor: grabbing;
 }
