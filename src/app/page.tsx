@@ -602,7 +602,6 @@ export default function HomePage() {
                   </div>
                 </a>
                 <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="w-11 h-11 rounded-xl bg-[#0B132B] text-[#58AEFA] flex items-center justify-center shrink-0"><MapPin className="w-5 h-5" /></div>
                   <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#2448C8] transition-all group">
   <div className="w-11 h-11 rounded-xl bg-[#0B132B] text-[#58AEFA] flex items-center justify-center shrink-0"><MapPin className="w-5 h-5" /></div>
   <div>
