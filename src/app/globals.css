@@ -80,3 +80,29 @@ input[type="range"]::-moz-range-thumb {
 .canvas3d canvas:active {
   cursor: grabbing;
 }
+
+/* ===== Botão flutuante do WhatsApp ===== */
+@keyframes wa-pop {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  70% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes wa-wiggle {
+  0%, 82%, 100% { transform: rotate(0); }
+  86% { transform: rotate(-14deg); }
+  90% { transform: rotate(12deg); }
+  94% { transform: rotate(-8deg); }
+  98% { transform: rotate(5deg); }
+}
+@keyframes wa-bubble {
+  0%, 100% { opacity: 0; transform: translateX(12px) scale(0.95); }
+  8%, 88% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.wa-pop { animation: wa-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s both; }
+.wa-wiggle { animation: wa-wiggle 4s ease-in-out 3s infinite; transform-origin: 50% 60%; }
+.wa-bubble { opacity: 0; animation: wa-bubble 9s ease-in-out 3s 1 both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-pop, .wa-wiggle, .wa-bubble { animation: none; opacity: 1; }
+  .wa-bubble { display: none; }
+}

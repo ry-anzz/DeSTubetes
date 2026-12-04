@@ -6,6 +6,7 @@ import {
   Play, Plus, Recycle, ReceiptText, RefreshCw, Ruler, Send, Target, Trash2, TriangleAlert, Users, X,
 } from "lucide-react";
 import { LogoDS } from "@/components/LogoDS";
+import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { InstagramIcon, WhatsAppIcon } from "@/components/Icons";
 import { Simulador3DViewport } from "@/components/Simulador3DViewport";
 import { FotoSlot } from "@/components/FotoSlot";
@@ -18,6 +19,8 @@ import {
 import { QuoteItem, QuoteUnit, buildMessage, diLabel, fmt, kgPorSaco } from "@/lib/orcamento";
 
 const VALOR_ICONS = [Handshake, Users, Headset, Ruler, Recycle];
+
+const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(EMPRESA_DADOS.endereco)}`;
 
 const inputCls =
   "w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2448C8]";
@@ -299,7 +302,7 @@ export default function HomePage() {
           ))}
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-slate-200 text-sm text-slate-500">
-            <span className="flex items-center"><MapPin className="w-4 h-4 text-[#2448C8] mr-2" />Jardim Brasília, São Paulo - SP</span>
+            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-[#2448C8]"><MapPin className="w-4 h-4 text-[#2448C8] mr-2" />Jardim Brasília, São Paulo - SP</a>
             <a href="#simulador" className="font-bold text-[#2448C8] hover:underline">Simular Medida →</a>
           </div>
         </div>
@@ -600,10 +603,14 @@ export default function HomePage() {
                 </a>
                 <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="w-11 h-11 rounded-xl bg-[#0B132B] text-[#58AEFA] flex items-center justify-center shrink-0"><MapPin className="w-5 h-5" /></div>
-                  <div>
-                    <span className="text-xs font-bold text-slate-400 uppercase block">Localização da Fábrica</span>
-                    <span className="text-sm font-bold text-[#0B132B] leading-snug block mt-0.5">{EMPRESA_DADOS.endereco}</span>
-                  </div>
+                  <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#2448C8] transition-all group">
+  <div className="w-11 h-11 rounded-xl bg-[#0B132B] text-[#58AEFA] flex items-center justify-center shrink-0"><MapPin className="w-5 h-5" /></div>
+  <div>
+    <span className="text-xs font-bold text-slate-400 uppercase block">Localização da Fábrica</span>
+    <span className="text-sm font-bold text-[#0B132B] group-hover:text-[#2448C8] leading-snug block mt-0.5">{EMPRESA_DADOS.endereco}</span>
+    <span className="block text-xs text-[#2448C8] font-semibold mt-1">Abrir no Google Maps →</span>
+  </div>
+</a>
                 </div>
               </div>
             </div>
@@ -673,7 +680,7 @@ export default function HomePage() {
 
                 <div>
                   <label htmlFor="leadObs" className={labelCls}>Observações (opcional)</label>
-                  <textarea id="leadObs" rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex: prazo desejado, necessidade de rotulado, etc." className={inputCls} />
+                  <textarea id="leadObs" rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex: prazo desejado, necessidade de rotulado (interno ou externo), etc." className={inputCls} />
                 </div>
 
                 {items.length > 0 && (
@@ -727,7 +734,7 @@ export default function HomePage() {
             <div className="md:col-span-4 space-y-3">
               <h4 className="text-xs font-bold text-white uppercase tracking-wider">Contato &amp; Endereço</h4>
               <ul className="space-y-2.5 text-xs">
-                <li className="flex items-start gap-2.5"><MapPin className="w-3.5 h-3.5 text-[#58AEFA] mt-0.5 shrink-0" /><span>{EMPRESA_DADOS.endereco}</span></li>
+                <li className="flex items-start gap-2.5"><MapPin className="w-3.5 h-3.5 text-[#58AEFA] mt-0.5 shrink-0" /><a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">{EMPRESA_DADOS.endereco}</a></li>
                 <li className="flex items-center gap-2.5"><WhatsAppIcon className="w-3.5 h-3.5 text-[#58AEFA]" /><a href={EMPRESA_DADOS.waLink} target="_blank" rel="noopener noreferrer" className="hover:text-white">{EMPRESA_DADOS.foneWhatsapp}</a></li>
                 <li className="flex items-center gap-2.5"><Mail className="w-3.5 h-3.5 text-[#58AEFA]" /><a href={`mailto:${EMPRESA_DADOS.email}`} className="hover:text-white">{EMPRESA_DADOS.email}</a></li>
                 <li className="flex items-center gap-2.5"><InstagramIcon className="w-3.5 h-3.5 text-[#58AEFA]" /><a href={EMPRESA_DADOS.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">{EMPRESA_DADOS.instagram}</a></li>
@@ -740,6 +747,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+            <WhatsAppFloat />
     </>
   );
 }

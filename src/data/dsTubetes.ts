@@ -7,7 +7,7 @@ export const REAL_AXES_MM: number[] = [
 ];
 
 export type PieceType = "tubete" | "arruela";
-export type FinishType = "kraft" | "semikraft" | "reciclado" | "internoBranco" | "externoBranco" | "rotulado";
+export type FinishType = "kraft" | "semikraft" | "reciclado" | "internoBranco" | "externoBranco" | "rotulado" | "rotuladoInterno";
 
 export const FINISH_LABELS: Record<FinishType, string> = {
   kraft: "Papel Kraft Natural",
@@ -15,7 +15,8 @@ export const FINISH_LABELS: Record<FinishType, string> = {
   reciclado: "Papel Reciclado",
   internoBranco: "Interno Branco",
   externoBranco: "Externo Branco",
-  rotulado: "Rotulado com Logomarca do Cliente",
+  rotulado: "Rotulado Externo (Logomarca do Cliente)",
+  rotuladoInterno: "Rotulado Interno (Logomarca do Cliente)",
 };
 
 export const EMPRESA_DADOS = {
@@ -66,7 +67,8 @@ export const FINISH_SHORT: Record<FinishType, string> = {
   reciclado: "Reciclado",
   internoBranco: "Interno Branco",
   externoBranco: "Externo Branco",
-  rotulado: "Rotulado",
+  rotulado: "Rotulado Externo",
+  rotuladoInterno: "Rotulado Interno",
 };
 
 export interface PadraoRapido {

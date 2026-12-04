@@ -35,6 +35,8 @@ function surfacesFor(finish: FinishType): { outer: Surface; inner: Surface } {
       return { outer: { paper: "branco" }, inner: { paper: "kraft" } };
     case "rotulado":
       return { outer: { paper: "branco", label: true }, inner: { paper: "kraft" } };
+    case "rotuladoInterno":
+      return { outer: { paper: "kraft" }, inner: { paper: "branco", label: true } };
     default:
       return { outer: { paper: "kraft" }, inner: { paper: "kraft" } };
   }
@@ -264,8 +266,10 @@ export function Simulador3DViewport({
       roughness: rough(outer),
       metalness: 0.04,
     });
+    const innerMap = buildPaperCanvasTexture(inner);
+    innerMap.repeat.x = -1; // face interna é vista por dentro: espelha para o texto não ficar invertido
     const innerMat = new THREE.MeshStandardMaterial({
-      map: buildPaperCanvasTexture(inner),
+      map: innerMap,
       roughness: rough(inner),
       metalness: 0.04,
       side: THREE.BackSide,
